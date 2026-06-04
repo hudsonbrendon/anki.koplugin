@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build plugin zip
+        run: |
+          mkdir -p "dist/anki.koplugin/ui"
+          cp *.lua "dist/anki.koplugin/"
+          cp ui/*.lua "dist/anki.koplugin/ui/"
+          cp README.md logo.png "dist/anki.koplugin/" 2>/dev/null || true
+          ( cd dist && zip -r "../anki.koplugin-${GITHUB_REF_NAME}.zip" "anki.koplugin" )
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: anki.koplugin-*.zip
+          generate_release_notes: true
