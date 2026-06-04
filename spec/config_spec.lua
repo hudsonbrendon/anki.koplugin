@@ -37,7 +37,8 @@ describe("Config.serialize", function()
             tags = { "koreader", "vocab" }, allow_duplicate = false,
         }
         local src = Config.serialize(cfg)
-        local fn = assert(load(src))
+        -- (loadstring or load): loadstring on Lua 5.1/LuaJIT, load(string) on 5.2+.
+        local fn = assert((loadstring or load)(src))
         assert.are.same(cfg, fn())
     end)
 end)
