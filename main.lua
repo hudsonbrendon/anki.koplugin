@@ -39,6 +39,26 @@ function Anki:init()
             }
         end)
     end
+    -- Capture the last dictionary lookup (word + first definition) so it can be
+    -- sent to Anki from the menu. The in-popup button is wired on-device (the
+    -- DictQuickLookup button API varies by KOReader version); this capture is
+    -- guarded so it can never break normal lookups.
+    if self.ui and self.ui.dictionary and type(self.ui.dictionary.showDict) == "function" then
+        local rd = self.ui.dictionary
+        if not rd._anki_patched then
+            rd._anki_patched = true
+            local plugin = self
+            local orig_show = rd.showDict
+            rd.showDict = function(rd_self, word, results, ...)
+                pcall(function()
+                    plugin._last_lookup_word = word
+                    plugin._last_lookup_def =
+                        results and results[1] and results[1].definition or ""
+                end)
+                return orig_show(rd_self, word, results, ...)
+            end
+        end
+    end
     -- Flush any queued notes if Anki is reachable.
     self:flushQueue(true)
 end
@@ -113,6 +133,15 @@ function Anki:addToMainMenu(menu_items)
     menu_items.anki = {
         text = _("Anki"),
         sub_item_table = {
+            { text = _("Add last lookup to Anki"), callback = function()
+                if self._last_lookup_word then
+                    self:addCard({ kind = "lookup",
+                                   text = self._last_lookup_word,
+                                   definition = self._last_lookup_def })
+                else
+                    UIManager:show(InfoMessage:new{ text = _("No recent lookup.") })
+                end
+            end },
             { text = _("Review due cards"), callback = function() self:startReview() end },
             { text = _("Sync queue now"), callback = function() self:flushQueue(false) end },
             { text = _("Deck: ") .. self.cfg.deck, keep_menu_open = true,
