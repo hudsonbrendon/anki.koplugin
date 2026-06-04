@@ -4,13 +4,15 @@ Review.EASE = { again = 1, hard = 2, good = 3, easy = 4 }
 
 -- Pure.
 function Review.due_query(deck)
-    return string.format('deck:"%s" is:due', deck)
+    return string.format('deck:"%s" (is:due OR is:new)', deck)
 end
 
 -- Pure: reduce AnkiConnect's rendered HTML to plain text for e-ink.
 function Review.html_to_text(html)
     if type(html) ~= "string" then return "" end
     local t = html
+    t = t:gsub("<style.-</style>", "")
+    t = t:gsub("<script.-</script>", "")
     t = t:gsub("<br%s*/?>", "\n")
     t = t:gsub("</p>", "\n")
     t = t:gsub("<[^>]*>", "")

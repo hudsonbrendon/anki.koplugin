@@ -2,7 +2,7 @@ local Review = require("review")
 
 describe("Review.due_query", function()
     it("scopes to a deck and due cards", function()
-        assert.are.equal('deck:"Spanish" is:due', Review.due_query("Spanish"))
+        assert.are.equal('deck:"Spanish" (is:due OR is:new)', Review.due_query("Spanish"))
     end)
 end)
 
@@ -18,6 +18,11 @@ describe("Review.html_to_text", function()
 
     it("returns empty string for non-strings", function()
         assert.are.equal("", Review.html_to_text(nil))
+    end)
+
+    it("drops <style> CSS blocks entirely", function()
+        assert.are.equal("perro",
+            Review.html_to_text("<style>.card {\n font-size: 20px;\n }</style>perro"))
     end)
 end)
 
@@ -40,7 +45,7 @@ describe("Review.due_cards", function()
         local ids = Review.due_cards("Spanish", invoke)
         assert.are.same({ 10, 20 }, ids)
         assert.are.equal("findCards", seen.action)
-        assert.are.equal('deck:"Spanish" is:due', seen.params.query)
+        assert.are.equal('deck:"Spanish" (is:due OR is:new)', seen.params.query)
     end)
 end)
 

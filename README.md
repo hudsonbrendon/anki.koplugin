@@ -31,8 +31,9 @@ addon on your desktop Anki.
 
 ## Known limitations
 
-- Review bypasses Anki's daily new/review limits (cards are graded directly);
-  all `is:due` cards for the deck are shown.
+- Review shows all `is:due` cards **and** all new (`is:new`) cards for the deck,
+  bypassing Anki's daily new/review limits (cards are graded directly). This means
+  cards you create while reading are immediately reviewable.
 - Cards render as plain text reduced from Anki's HTML — no card CSS, images,
   or audio on the e-reader.
 - Lua HTTP is synchronous; calls briefly block the UI (short timeouts mitigate).
