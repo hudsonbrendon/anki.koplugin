@@ -1,0 +1,11 @@
+describe("scaffold", function()
+    it("runs busted", function()
+        assert.are.equal(2, 1 + 1)
+    end)
+
+    it("loads plugin metadata", function()
+        local meta = require("_meta")
+        assert.are.equal("anki", meta.name)
+        assert.is_string(meta.version)
+    end)
+end)
