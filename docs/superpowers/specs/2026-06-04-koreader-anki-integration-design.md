@@ -22,8 +22,10 @@ LAN via the AnkiConnect addon.
   queued locally and flushed later. Review is online-only (needs live SRS state).
 - **Creation trigger:** "Add to Anki" button in BOTH the dictionary lookup popup
   and the highlight menu (covers vocabulary and phrases).
-- **Card back (a):** definition PLUS the sentence/context from the reading, written
-  to a configurable extra field. Default includes context.
+- **Card back (a):** definition PLUS the sentence/context from the reading. By
+  default the context is appended to the back field (works with the stock `Basic`
+  note type, which has no extra field). If the user configures a dedicated context
+  field that exists on their note type, the context is written there instead.
 - **Review scope (b):** show ALL cards matching `deck:X is:due`. The Anki daily
   new/review limits are a scheduler concept AnkiConnect's `answerCards` bypasses;
   this is documented as a known limitation, not enforced by the plugin.
@@ -72,9 +74,13 @@ KOReader globals — same split koremote uses (pure helpers vs KOReader adapters
 - Input: `{kind="lookup"|"highlight", text, definition?, context?}` plus config
   (`deck`, `note_type`, `fields`, `tags`, `allow_duplicate`).
 - Output: an AnkiConnect note payload:
-  `{deckName, modelName, fields={[front]=text, [back]=definition, [context]=context}, tags, options={allowDuplicate=...}}`.
+  `{deckName, modelName, fields={...}, tags, options={allowDuplicate=...}}`.
+- Back composition: `back = definition`; if a `context` is present and no dedicated
+  context field is configured, append it to the back field
+  (`definition .. "\n\n— " .. context`). If `fields.context` is set, write context
+  to that field instead and leave back as the definition alone.
 - Field mapping is config-driven; missing optional fields (no definition on a raw
-  highlight) are omitted, not sent empty.
+  highlight, no context field configured) are omitted, not sent empty.
 
 ### `add_dialog.lua`
 - Shows the built note (front / back / deck / tags) for confirm or edit.
@@ -110,7 +116,7 @@ KOReader globals — same split koremote uses (pure helpers vs KOReader adapters
   return {
     host = "192.168.31.x", port = 8765,
     deck = "Default", note_type = "Basic",
-    fields = { front = "Front", back = "Back", context = "Context" },
+    fields = { front = "Front", back = "Back" }, -- add context = "<FieldName>" only if your note type has it
     tags = { "koreader" }, allow_duplicate = false,
   }
   ```
