@@ -6,6 +6,7 @@ function Config.defaults()
         deck = "Default", note_type = "Basic",
         fields = { front = "Front", back = "Back" },
         tags = { "koreader" }, allow_duplicate = false,
+        timeout = 2,
     }
 end
 

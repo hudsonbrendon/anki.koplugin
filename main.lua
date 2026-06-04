@@ -52,8 +52,8 @@ function Anki:init()
             rd.showDict = function(rd_self, word, results, ...)
                 pcall(function()
                     plugin._last_lookup_word = word
-                    plugin._last_lookup_def =
-                        results and results[1] and results[1].definition or ""
+                    plugin._last_lookup_def = Review.html_to_text(
+                        results and results[1] and results[1].definition or "")
                 end)
                 return orig_show(rd_self, word, results, ...)
             end
@@ -84,9 +84,12 @@ function Anki:commitNote(note)
         local id, err = self:invoke("addNote", { note = note })
         if id then
             UIManager:show(InfoMessage:new{ text = _("Added to Anki.") })
-        else
-            UIManager:show(InfoMessage:new{ text = _("Anki error: ") .. tostring(err) })
+            return
         end
+        -- Add failed after the reachability ping (timeout/race): queue, don't drop.
+        Queue.append(note)
+        UIManager:show(InfoMessage:new{
+            text = _("Anki add failed — card queued: ") .. tostring(err) })
     else
         Queue.append(note)
         UIManager:show(InfoMessage:new{ text = _("Anki offline — card queued.") })
@@ -123,8 +126,12 @@ function Anki:startReview()
         UIManager:show(InfoMessage:new{ text = _("Find due failed: ") .. tostring(err) })
         return
     end
-    local cards = Review.display_for(ids, function(a, p) return self:invoke(a, p) end)
-    ReviewDialog.start(cards or {}, function(cardId, ease)
+    local cards, derr = Review.display_for(ids, function(a, p) return self:invoke(a, p) end)
+    if not cards then
+        UIManager:show(InfoMessage:new{ text = _("Load cards failed: ") .. tostring(derr) })
+        return
+    end
+    ReviewDialog.start(cards, function(cardId, ease)
         return Review.grade(cardId, ease, function(a, p) return self:invoke(a, p) end)
     end)
 end

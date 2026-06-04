@@ -24,6 +24,7 @@ describe("Config.defaults", function()
         assert.are.equal("Back", d.fields.back)
         assert.are.same({ "koreader" }, d.tags)
         assert.is_false(d.allow_duplicate)
+        assert.are.equal(2, d.timeout)
     end)
 end)
 
