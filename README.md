@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" alt="KOReader" width="320">
+  <img src="logo.png" alt="Anki + KOReader" width="320">
 </p>
 
 # Anki — KOReader plugin
