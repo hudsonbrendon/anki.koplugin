@@ -28,7 +28,7 @@ function Anki:init()
         self.ui.menu:registerToMainMenu(self)
     end
     if self.ui and self.ui.highlight then
-        self.ui.highlight:addToHighlightDialog("anki_add", function(_inst)
+        self.ui.highlight:addToHighlightDialog("13_add_to_anki", function(_inst)
             return {
                 text = _("Add to Anki"),
                 callback = function()
@@ -59,8 +59,10 @@ function Anki:init()
             end
         end
     end
-    -- Flush any queued notes if Anki is reachable.
-    self:flushQueue(true)
+    -- NOTE: we deliberately do NOT flush the queue here. AnkiConnect calls are
+    -- synchronous HTTP and would block the UI thread on every book open (and hang
+    -- it if the desktop is slow/unreachable). The queue is flushed only on the
+    -- explicit "Sync queue now" menu action and right after a successful add.
 end
 
 -- invoke closure bound to current config/deps.
@@ -84,6 +86,10 @@ function Anki:commitNote(note)
         local id, err = self:invoke("addNote", { note = note })
         if id then
             UIManager:show(InfoMessage:new{ text = _("Added to Anki.") })
+            -- Online and confirmed working: drain any previously-queued offline
+            -- cards. Queue.load() is local file IO (no network) so the empty
+            -- case (the norm) costs nothing extra.
+            if #Queue.load() > 0 then self:flushQueue(true) end
             return
         end
         -- Add failed after the reachability ping (timeout/race): queue, don't drop.
